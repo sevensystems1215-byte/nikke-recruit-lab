@@ -1016,6 +1016,30 @@ export const PORTRAITS = Object.freeze({
     "source": "https://press.levelinfinite.com/ja-JP/NIKKELITTLE-WITCH-TRICK-",
     "sourceType": "公式パブリッシャー・キャラクター紹介画像",
     "cropReview": "source-reviewed"
+  },
+  "pilgrim-marian-queen": {
+    "src": "assets/characters/pilgrim-marian-queen.jpg",
+    "backgroundSize": "650.000% auto",
+    "backgroundPosition": "11.879% 9.787%",
+    "source": "https://prtimes.jp/main/html/rd/p/000000147.000145037.html",
+    "sourceType": "公式パブリッシャー・立ち絵",
+    "cropReview": "source-reviewed"
+  },
+  "pilgrim-scarlet-godslayer": {
+    "src": "assets/characters/pilgrim-scarlet-godslayer.jpg",
+    "backgroundSize": "672.414% auto",
+    "backgroundPosition": "11.145% 10.409%",
+    "source": "https://prtimes.jp/main/html/rd/p/000000147.000145037.html",
+    "sourceType": "公式パブリッシャー・立ち絵",
+    "cropReview": "source-reviewed"
+  },
+  "elysion-sky": {
+    "src": "assets/characters/elysion-sky.jpg",
+    "backgroundSize": "457.143% auto",
+    "backgroundPosition": "76.800% 5.758%",
+    "source": "https://prtimes.jp/main/html/rd/p/000000149.000145037.html",
+    "sourceType": "公式パブリッシャー・立ち絵",
+    "cropReview": "source-reviewed"
   }
 });
 export const PORTRAIT_CREDIT = "© SHIFT UP / Proxima Beta";

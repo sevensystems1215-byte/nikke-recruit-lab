@@ -83,7 +83,7 @@ test('old URLs and JSON advance to the current catalog without changing inventor
   const old=sample();old.snapshot='2026-10-28';delete old.followLatest;
   const original=structuredClone(old);
   for(const migrated of [sanitizeState(old),(await decodeSave(rawToken({v:1,at:when,state:old}))).state]){
-    assert.equal(migrated.snapshot,'2026-10-29');assert.equal(migrated.followLatest,true);
+    assert.equal(migrated.snapshot,'2026-12-31');assert.equal(migrated.followLatest,true);
     for(const key of ['owned','ranks','wish','excluded','custom','resources','rates','wishEnabled','recycle'])assert.deepEqual(migrated[key],old[key]);
   }
   assert.deepEqual(old,original);
@@ -115,5 +115,41 @@ test('failed recovery or state writes do not overwrite the previously saved coll
     assert.throws(()=>replaceLocalState(storage,current,next,when),/Quota/);
     assert.equal(storage.getItem(STORAGE_KEY),original);
     assert.equal(stateFingerprint(current),stateFingerprint(sample()));
+  }
+});
+
+test('manual December recruits merge into the standard roster on device, JSON and legacy URL import',async()=>{
+  const old=baseState();old.snapshot='2026-10-29';
+  old.custom=[
+    {id:'custom-a',name:'マリアン: クイーン',group:'pilgrim'},
+    {id:'custom-b',name:'紅蓮 神殺',group:'pilgrim'},
+    {id:'custom-c',name:'ｽｶｲ',group:'elysion'}
+  ];
+  old.owned=['custom-a','custom-c','overspec-4'];old.ranks={'custom-a':7,'custom-c':0,'overspec-4':10};
+  old.wish=['custom-a','custom-c'];old.excluded=['custom-b'];old.resources.pilgrimMold=216;
+  const storage=new MemoryStorage();storage.setItem(STORAGE_KEY,JSON.stringify(old));
+  const url=await decodeSave(rawToken({v:1,at:when,state:old}));
+  for(const state of [loadLocalState(storage).state,sanitizeState(old,{strict:true}),url.state]){
+    assert.equal(state.snapshot,'2026-12-31');
+    assert.deepEqual(state.custom,[]);
+    assert.deepEqual(state.owned,['pilgrim-marian-queen','elysion-sky','overspec-4']);
+    assert.deepEqual(state.ranks,{'pilgrim-marian-queen':7,'elysion-sky':0,'overspec-4':10});
+    assert.deepEqual(state.excluded,['pilgrim-scarlet-godslayer']);
+    assert.deepEqual(state.wish,['pilgrim-marian-queen','elysion-sky']);
+    assert.equal(state.resources.pilgrimMold,216);
+    assert.deepEqual(sanitizeState(state,{strict:true}),state);
+  }
+  old.owned.push('pilgrim-marian-queen');old.ranks['pilgrim-marian-queen']=9;
+  const merged=sanitizeState(old);
+  assert.equal(merged.ranks['pilgrim-marian-queen'],9);
+  assert.equal(merged.owned.length,3);
+});
+
+test('October 29 and December 3 snapshots can be pinned through saved URLs',async()=>{
+  for(const snapshot of ['2026-10-29','2026-12-03']){
+    const state={...sample(),snapshot,followLatest:false};
+    const restored=(await decodeSave(await encodeSave(state,when))).state;
+    assert.equal(restored.snapshot,snapshot);assert.equal(restored.followLatest,false);
+    assert.deepEqual(restored.ranks,state.ranks);
   }
 });

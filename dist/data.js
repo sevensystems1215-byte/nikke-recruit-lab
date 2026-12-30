@@ -1,4 +1,5 @@
-export const SNAPSHOT = '2026-10-29';
+export const SNAPSHOTS = ['2026-10-28','2026-10-29','2026-12-03','2026-12-31'];
+export const SNAPSHOT = SNAPSHOTS.at(-1);
 export const GROUPS = [
   {id:'elysion',name:'エリシオン',en:'ELYSION',color:'#236fa1'},
   {id:'missilis',name:'ミシリス',en:'MISSILIS',color:'#926020'},
@@ -21,7 +22,10 @@ export const CHARACTERS = Object.entries(seeds).flatMap(([group,names])=>names.s
 CHARACTERS.push(
   {id:'missilis-guilty-bunny',name:'ギルティ：マイティバニー',group:'missilis',since:'2026-10-29'},
   {id:'missilis-sin-bunny',name:'シン：スウィフトバニー',group:'missilis',since:'2026-10-29'},
-  {id:'tetra-belorta-witch',name:'ベロータ：パンプキンウィッチ',group:'tetra',since:'2026-10-29'}
+  {id:'tetra-belorta-witch',name:'ベロータ：パンプキンウィッチ',group:'tetra',since:'2026-10-29'},
+  {id:'pilgrim-marian-queen',name:'マリアン：クイーン',group:'pilgrim',since:'2026-12-03'},
+  {id:'pilgrim-scarlet-godslayer',name:'紅蓮：神殺',group:'pilgrim',since:'2026-12-03'},
+  {id:'elysion-sky',name:'スカイ',group:'elysion',since:'2026-12-03'}
 );
 export const SOURCES = [
   {id:'tickets',name:'一般募集チケット',short:'一般募集',kind:'ticket',rate:.04,pool:'all',unit:1},
@@ -36,6 +40,9 @@ export const SOURCES = [
 ];
 export const DEFAULT_RATES={ticketNormal:3.5,ticketRare:.5,high:61,mid:21,access:61,company:50,refund:12};
 export const REFERENCES=[
+  ['公式のお知らせ（日本語）','https://nikke-jp.com/news.html'],
+  ['12月31日の更新予定（公式告知・繁体字）','https://nikke.hotcool.tw/News_detail-255'],
+  ['12月3日の一般募集追加（公式告知・繁体字）','https://nikke.hotcool.tw/News_detail-251'],
   ['限界突破・コア強化','https://gamewith.jp/nikke/article/show/373300'],
   ['キャラクター一覧','https://game8.jp/nikke/491924'],
   ['ウィッシュリスト・オーバースペック','https://gamewith.jp/nikke/article/show/370148'],

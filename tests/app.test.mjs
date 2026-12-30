@@ -50,7 +50,7 @@ const makeOwned=(id,rank)=>{const s=storage.baseState();s.owned=[id];s.ranks={[i
 test('company filters render their Overspec characters and match the displayed counts',async()=>{
   const app=await boot();
   const expected={elysion:['overspec-1'],missilis:['overspec-2','overspec-4'],tetra:['overspec-3'],pilgrim:['overspec-1','overspec-2','overspec-3','overspec-4']};
-  const counts={elysion:35,missilis:31,tetra:44,pilgrim:21};
+  const counts={elysion:36,missilis:31,tetra:44,pilgrim:23};
   for(const [group,ids] of Object.entries(expected)){
     app.filterGroup(group);
     const markup=app.elements.characters.innerHTML;
@@ -59,17 +59,17 @@ test('company filters render their Overspec characters and match the displayed c
     assert.match(app.elements.groupFilters.innerHTML,new RegExp(`data-group="${group}"[^>]*>.*?<small>${counts[group]}</small>`));
   }
   app.filterGroup('all');
-  assert.equal((app.elements.characters.innerHTML.match(/data-rank="/g)||[]).length,127);
+  assert.equal((app.elements.characters.innerHTML.match(/data-rank="/g)||[]).length,130);
 });
 
-test('legacy browser inventory opens with the three new characters and a selected historical date survives reload',async()=>{
+test('legacy browser inventory opens with the October and December characters and a selected historical date survives reload',async()=>{
   const local=new Store(),old=makeOwned('elysion-1',7);
   old.snapshot='2026-10-28';delete old.followLatest;old.resources.tickets=217;
   local.setItem(storage.STORAGE_KEY,JSON.stringify(old));
   const app=await boot({local});
-  assert.equal(app.state().snapshot,'2026-10-29');assert.equal(app.state().ranks['elysion-1'],7);
+  assert.equal(app.state().snapshot,'2026-12-31');assert.equal(app.state().ranks['elysion-1'],7);
   assert.equal(app.state().resources.tickets,217);
-  for(const id of ['missilis-guilty-bunny','missilis-sin-bunny','tetra-belorta-witch']){
+  for(const id of ['missilis-guilty-bunny','missilis-sin-bunny','tetra-belorta-witch','pilgrim-marian-queen','pilgrim-scarlet-godslayer','elysion-sky']){
     assert.ok(app.elements.characters.innerHTML.includes(`data-rank="${id}"`));
     assert.equal(app.state().owned.includes(id),false);
   }
@@ -186,4 +186,27 @@ test('invalid, unsupported and oversized pasted backups leave active and saved d
     assert.equal(local.getItem(storage.STORAGE_KEY),saved);
     assert.equal(storage.stateFingerprint(app.state()),storage.stateFingerprint(before));
   }
+});
+
+test('snapshot menu tracks each preset and switching to December migrates a manual character',async()=>{
+  const local=new Store(),old=makeOwned('custom-sky',6);
+  old.snapshot='2026-10-29';old.followLatest=false;
+  old.custom=[{id:'custom-sky',name:'スカイ',group:'elysion'}];old.wish=['custom-sky'];
+  local.setItem(storage.STORAGE_KEY,JSON.stringify(old));
+  const app=await boot({local});
+  const {snapshot,characters}=app.elements;
+  for(const [date,count] of [['2026-10-28',124],['2026-10-29',127],['2026-12-03',130],['2026-12-31',130]]){
+    assert.ok(snapshot.innerHTML.includes('value="'+date+'">'+date.replaceAll('-','.')+'｜'+count+'体'));
+  }
+  assert.equal(snapshot.value,'2026-10-29');
+  assert.ok(characters.innerHTML.includes('data-rank="custom-sky"'));
+  snapshot.onchange({target:{value:'2026-12-03'}});
+  assert.equal(app.state().followLatest,false);
+  assert.equal(app.state().custom.length,0);
+  assert.equal(app.state().ranks['elysion-sky'],6);
+  assert.deepEqual(app.state().wish,['elysion-sky']);
+  assert.equal((characters.innerHTML.match(/data-rank="/g)||[]).length,130);
+  snapshot.onchange({target:{value:'2026-12-31'}});
+  assert.equal(app.state().followLatest,true);
+  assert.ok(characters.innerHTML.includes('assets/characters/elysion-sky.jpg'));
 });

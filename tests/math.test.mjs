@@ -95,3 +95,24 @@ test('100% success and 100% failure access settings have deterministic results',
   close(accessProcess(10,0,0,12,.9,true).noHit,.9**2);
   close(accessProcess(10,0,0,12,1,true).extra,2);
 });
+
+test('the December 31 ordinary pool has the three December 3 SSRs with correct ticket and mold weights',()=>{
+  const all=CHARACTERS.filter(c=>c.since<='2026-12-31');
+  assert.deepEqual(all,CHARACTERS.filter(c=>c.since<='2026-12-03'));
+  assert.equal(new Set(all.map(c=>c.name)).size,130);
+  assert.equal(new Set(all.map(c=>c.id)).size,130);
+  assert.deepEqual(all.filter(c=>c.since==='2026-12-03').map(c=>c.name),['マリアン：クイーン','紅蓮：神殺','スカイ']);
+  assert.ok(!all.some(c=>['ドロシー：ゴッデス','ラプンツェル：サンクチュアリ'].includes(c.name)));
+  const s=base();s.resources.tickets=100;
+  const m=buildModel(all,s);
+  const girls=['pilgrim-marian-queen','pilgrim-scarlet-godslayer','elysion-sky'];
+  assert.deepEqual(['elysion','missilis','tetra','pilgrim'].map(group=>m.pools[group].length),[35,29,43,23]);
+  close(m.ssr,4);
+  close(m.rows.reduce((sum,c)=>sum+c.ticketP,0),.04);
+  for(const id of girls)close(m.rows.find(c=>c.id===id).ticketP,id==='elysion-sky'?.035/107:.005/23);
+  for(const [mold,rare,sky] of [['pilgrimMold',.5/23,0],['pilgrimPerfect',1/23,0],['elysionPerfect',0,1/35],['perfect',0,1/107]]){
+    const input=base();input.resources[mold]=50;
+    const model=buildModel(all,input);
+    for(const id of girls)close(model.rows.find(c=>c.id===id).probability,id==='elysion-sky'?sky:rare);
+  }
+});

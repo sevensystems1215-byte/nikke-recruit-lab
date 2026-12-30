@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-10-29",
+  "checkedAt": "2026-12-30",
   "copyright": "© SHIFT UP / Proxima Beta",
   "description": "Official NIKKE website and publisher character-release images. Originals copied byte-for-byte; display framing uses CSS only. Availability checks are not a redistribution license.",
-  "displayReview": "Original 124 framing windows reviewed using PDF. Three 2026-10-29 additions use official publisher announcement originals and CSS face framing; browser verification status is recorded per character. Neon: Vision Eye was corrected on 2026-10-29 to the standing pose from the official April 30 pickup announcement; source and CSS framing are recorded on its entry.",
+  "displayReview": "Original 124 framing windows reviewed using PDF. Three 2026-10-29 additions use official publisher announcement originals and CSS face framing; browser verification status is recorded per character. Neon: Vision Eye was corrected on 2026-10-29 to the standing pose from the official April 30 pickup announcement; source and CSS framing are recorded on its entry. The three December 3 additions use standing poses from publisher announcements reviewed on December 30.",
   "characters": [
     {
       "id": "elysion-1",
@@ -2547,6 +2547,69 @@
         "size": 121
       },
       "checkedAt": "2026-10-29"
+    },
+    {
+      "id": "pilgrim-marian-queen",
+      "name": "マリアン：クイーン",
+      "src": "assets/characters/pilgrim-marian-queen.jpg",
+      "backgroundSize": "650.000% auto",
+      "backgroundPosition": "11.879% 9.787%",
+      "source": "https://prtimes.jp/main/html/rd/p/000000147.000145037.html",
+      "sourceType": "公式パブリッシャー・立ち絵",
+      "cropReview": "source-reviewed",
+      "imageUrl": "https://prcdn.freetls.fastly.net/release_image/145037/147/145037-147-e3c6c27b9b1a4e144fdf5d99a40ba7cf-2048x1152.jpg?width=1950&height=1350&quality=85%2C65&format=jpeg&auto=webp&fit=bounds&bg-color=fff",
+      "width": 1950,
+      "height": 1097,
+      "bytes": 413290,
+      "sha256": "4f124c6a266f856a098a15232a62fcc9b1ecb8c27264818fbafd151c4f21234d",
+      "crop": {
+        "left": 196,
+        "top": 78,
+        "size": 300
+      },
+      "checkedAt": "2026-12-30"
+    },
+    {
+      "id": "pilgrim-scarlet-godslayer",
+      "name": "紅蓮：神殺",
+      "src": "assets/characters/pilgrim-scarlet-godslayer.jpg",
+      "backgroundSize": "672.414% auto",
+      "backgroundPosition": "11.145% 10.409%",
+      "source": "https://prtimes.jp/main/html/rd/p/000000147.000145037.html",
+      "sourceType": "公式パブリッシャー・立ち絵",
+      "cropReview": "source-reviewed",
+      "imageUrl": "https://prcdn.freetls.fastly.net/release_image/145037/147/145037-147-867078e2cc888393974a59fefb9804da-2048x1152.jpg?width=1950&height=1350&quality=85%2C65&format=jpeg&auto=webp&fit=bounds&bg-color=fff",
+      "width": 1950,
+      "height": 1097,
+      "bytes": 416167,
+      "sha256": "e17a08b194de528d1dce6c7233f66e50486b6bff6b943727b31d3d184a3a24ba",
+      "crop": {
+        "left": 185,
+        "top": 84,
+        "size": 290
+      },
+      "checkedAt": "2026-12-30"
+    },
+    {
+      "id": "elysion-sky",
+      "name": "スカイ",
+      "src": "assets/characters/elysion-sky.jpg",
+      "backgroundSize": "457.143% auto",
+      "backgroundPosition": "76.800% 5.758%",
+      "source": "https://prtimes.jp/main/html/rd/p/000000149.000145037.html",
+      "sourceType": "公式パブリッシャー・立ち絵",
+      "cropReview": "source-reviewed",
+      "imageUrl": "https://prcdn.freetls.fastly.net/release_image/145037/149/145037-149-d4be8aeb878dc5687ea9503378340b78-1920x1080.jpg?width=1950&height=1350&quality=85%2C65&format=jpeg&auto=webp&fit=bounds&bg-color=fff",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 476827,
+      "sha256": "af291295af2011b81843e63b68a38bec8ed45e5b04915d5c5c0328eecaf53246",
+      "crop": {
+        "left": 1152,
+        "top": 38,
+        "size": 420
+      },
+      "checkedAt": "2026-12-30"
     }
   ]
 }

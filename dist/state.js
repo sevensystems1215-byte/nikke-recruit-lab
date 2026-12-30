@@ -1,10 +1,11 @@
-import {CHARACTERS,GROUPS,SOURCES,DEFAULT_RATES,SNAPSHOT} from './data.js';
+import {CHARACTERS,GROUPS,SOURCES,DEFAULT_RATES,SNAPSHOT,SNAPSHOTS} from './data.js';
 import {amount} from './math.js';
 import {normalizeRanks} from './collection.js';
 
 export const STORAGE_KEY='nikke-recruit-lab-v1';
 export const BACKUP_KEY=`${STORAGE_KEY}-before-import`;
 const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[\s：:・.]/g,'');
+const presetsByName=new Map(CHARACTERS.map(c=>[normalize(c.name),c]));
 export const baseState=()=>({version:1,snapshot:SNAPSHOT,followLatest:true,owned:[],ranks:{},wish:[],excluded:[],custom:[],resources:Object.fromEntries(SOURCES.map(s=>[s.id,0])),rates:{...DEFAULT_RATES},wishEnabled:true,recycle:true});
 
 export function sanitizeState(raw,{strict=false}={}){
@@ -12,22 +13,36 @@ export function sanitizeState(raw,{strict=false}={}){
   if(strict&&(!Array.isArray(raw.owned)||!Array.isArray(raw.wish)||!Array.isArray(raw.excluded)||!Array.isArray(raw.custom)||!raw.resources||typeof raw.resources!=='object'||!raw.rates||typeof raw.rates!=='object'))throw new Error('保存データの項目が不足しています。');
   const result=baseState();
   const strings=v=>Array.isArray(v)?[...new Set(v.filter(s=>typeof s==='string'&&s.length<150))]:[];
-  if(strict&&!['2026-10-28','2026-10-29'].includes(raw.snapshot))throw new Error('このデータ基準日は未対応です。計算機を更新してください。');
+  if(strict&&!SNAPSHOTS.includes(raw.snapshot))throw new Error('このデータ基準日は未対応です。計算機を更新してください。');
   // Old saves follow the updated catalog while retaining inventory and character IDs.
   // A date explicitly selected after this update remains fixed for historical calculations.
   result.followLatest=raw.followLatest!==false;
-  result.snapshot=result.followLatest?SNAPSHOT:['2026-10-28','2026-10-29'].includes(raw.snapshot)?raw.snapshot:SNAPSHOT;
+  result.snapshot=!result.followLatest&&SNAPSHOTS.includes(raw.snapshot)?raw.snapshot:SNAPSHOT;
   result.custom=Array.isArray(raw.custom)?raw.custom.slice(0,500).filter(c=>c&&typeof c.id==='string'&&c.id.startsWith('custom-')&&typeof c.name==='string'&&c.name.trim()&&GROUPS.some(g=>g.id===c.group)).map(c=>({id:c.id.slice(0,100),name:c.name.trim().slice(0,80),group:c.group,since:'2022-11-04',custom:true})):[];
-  result.custom=result.custom.filter((c,i,a)=>a.findIndex(x=>x.id===c.id)===i&&!CHARACTERS.some(x=>normalize(x.name)===normalize(c.name)));
+  // Keep manual entries on earlier dates. When their preset appears, migrate every reference.
+  const aliases=new Map();
+  result.custom=result.custom.filter((c,i,a)=>{
+    if(a.findIndex(x=>x.id===c.id)!==i)return false;
+    const preset=presetsByName.get(normalize(c.name));
+    if(!preset||preset.since>result.snapshot)return true;
+    aliases.set(c.id,preset.id);
+    return false;
+  });
+  const resolve=id=>aliases.get(id)??id;
   const known=new Set([...CHARACTERS,...result.custom].map(c=>c.id));
-  if(strict&&['owned','wish','excluded'].some(key=>raw[key].some(id=>!known.has(id))))throw new Error('未対応のキャラが含まれています。計算機の更新かJSONでの移行を確認してください。');
-  result.owned=strings(raw.owned).filter(id=>known.has(id));
-  result.ranks=normalizeRanks(result.owned,raw.ranks);
-  result.excluded=strings(raw.excluded).filter(id=>known.has(id));
+  if(strict&&['owned','wish','excluded'].some(key=>raw[key].some(id=>!known.has(resolve(id)))))throw new Error('未対応のキャラが含まれています。計算機の更新かJSONでの移行を確認してください。');
+  const ids=values=>[...new Set(strings(values).map(resolve).filter(id=>known.has(id)))];
+  result.owned=ids(raw.owned);
+  const ranks=normalizeRanks(strings(raw.owned),raw.ranks);
+  for(const [oldId,newId] of aliases){
+    if(Object.hasOwn(ranks,oldId))ranks[newId]=Math.max(ranks[newId]??0,ranks[oldId]);
+  }
+  result.ranks=normalizeRanks(result.owned,ranks);
+  result.excluded=ids(raw.excluded);
   const available=[...CHARACTERS,...result.custom].filter(c=>c.since<=result.snapshot);
   for(const group of GROUPS){const members=available.filter(c=>c.group===group.id);if(members.length&&members.every(c=>result.excluded.includes(c.id)))result.excluded=result.excluded.filter(id=>id!==members[0].id);}
   const availableIds=new Set(available.map(c=>c.id));
-  result.wish=strings(raw.wish).filter(id=>known.has(id)&&availableIds.has(id)&&!result.excluded.includes(id));
+  result.wish=ids(raw.wish).filter(id=>availableIds.has(id)&&!result.excluded.includes(id));
   const groups={};result.wish=result.wish.filter(id=>{const g=[...CHARACTERS,...result.custom].find(c=>c.id===id).group;groups[g]=(groups[g]||0)+1;return groups[g]<=5;});
   for(const s of SOURCES)result.resources[s.id]=amount(raw.resources?.[s.id]);
   for(const [id,value] of Object.entries(DEFAULT_RATES))result.rates[id]=Math.min(100,Math.max(0,Number.isFinite(Number(raw.rates?.[id]))?Number(raw.rates[id]):value));
