@@ -1,3 +1,4 @@
+import {installBlabla} from './blabla.js';
 import {CHARACTERS,GROUPS,SOURCES,DEFAULT_RATES,SNAPSHOT,SNAPSHOTS,REFERENCES} from './data.js';
 import {amount,buildModel} from './math.js';
 import {RANK_OPTIONS,rankFor,rankLabel,setOwnership,setRank,matchesRank,matchesCollectionGroup} from './collection.js';
@@ -45,7 +46,7 @@ function renderSaveStatus(){
   $('quickSave').disabled=savingUrl;$('saveUrl').disabled=savingUrl;
   $('copyUrl').disabled=!same||savingUrl;
   $('storageMessage').textContent=storageAvailable?'編集内容はこの端末に自動保存されます。別の端末へはセーブ後のタブを共有してください。':'端末内への保存ができません。JSONを書き出してデータを残してください。';
-  try{const recovery=loadRecovery(localStorage);$('restoreBackup').disabled=!recovery;$('recoveryInfo').textContent=recovery?`取り込み前のデータ：所持${recovery.state.owned.length}体 · ${dateLabel(recovery.createdAt)}`:'URLまたはJSONを取り込む前のデータを1世代残します。';}catch(e){$('restoreBackup').disabled=true;}
+  try{const recovery=loadRecovery(localStorage);$('restoreBackup').disabled=!recovery;$('recoveryInfo').textContent=recovery?`取り込み前のデータ：所持${recovery.state.owned.length}体 · ${dateLabel(recovery.createdAt)}`:'ID・URL・JSONからの取り込み前のデータを1世代残します。';}catch(e){$('restoreBackup').disabled=true;}
 }
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3000);}
 function navigate(next){
@@ -330,3 +331,24 @@ async function initialize(){
 initialize().catch(error=>{renderSaveStatus();toast(error.message);});
 // A small read-only hook for checking the current results from the browser console.
 window.NikkeRecruitLab={getState:()=>structuredClone(state),calculate:()=>buildModel(activeChars(),state)};
+
+installBlabla({document,
+  getState:()=>structuredClone(state),
+  commit:(previous,next,count)=>{
+    if(localReadError||savingUrl||pendingIncoming||stateFingerprint(previous)!==stateFingerprint(state))
+      throw Error('保存状態が変わりました。計算機を開き直して、もう一度照会してください。');
+    const updated=new Date().toISOString();
+    try{
+      const stored=loadLocalState(localStorage);
+      if(stored.exists!==localExists||(stored.exists&&stateFingerprint(stored.state)!==lastPersisted))
+        throw Error('別のタブで変更されました。');
+      replaceLocalState(localStorage,state,next,localUpdatedAt,updated);
+    }catch{
+      throw Error('端末に保存できないか、別のタブで変更されています。所持状況は変更していません。');
+    }
+    clearTimeout(saveTimer);state=next;localExists=true;hasEdited=true;storageAvailable=true;
+    localUpdatedAt=updated;lastPersisted=stateFingerprint(state);
+    renderRoster();renderSettings();renderSaveStatus();navigate('roster');
+    toast(count+'人の所持・凸を反映しました。端末間の引き継ぎにはセーブしてください。');
+  }
+});

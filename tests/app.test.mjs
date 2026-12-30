@@ -1,3 +1,4 @@
+import {installBlabla} from '../dist/blabla.js';
 // An event/DOM stub checks application wiring without pretending to verify browser layout.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,7 +41,7 @@ async function boot({url='https://example.com/nikke-recruit-lab/',local=new Stor
   const location={get href(){return currentUrl.href;},get hash(){return currentUrl.hash;},reload(){reloads++;}};
   const document={getElementById:id=>{assert.ok(elements[id],`HTML contains #${id}`);return elements[id];},createElement:tag=>{if(downloadBlocked)throw Error('Downloads unavailable');return new Element(tag);},body:{append(){}},querySelectorAll:selector=>selector==='.page'?pages:selector==='.nav-item'?navs:[],addEventListener:(key,fn)=>docEvents.set(key,fn),activeElement:{tagName:'BODY'},visibilityState:'visible'};
   const window={addEventListener:(key,fn)=>windowEvents.set(key,fn),scrollTo(){},prompt(){}};
-  const modules={...data,...math,...collection,...storage,...share,...portraits,sanitize:storage.sanitizeState};
+  const modules={installBlabla,...data,...math,...collection,...storage,...share,...portraits,sanitize:storage.sanitizeState};
   const context=vm.createContext({...modules,document,window,location,history:{replaceState(_state,_unused,href){currentUrl=new URL(href,currentUrl);}},localStorage:local,sessionStorage:new Store(),navigator:{clipboard:{writeText:async()=>{if(clipboardBlocked)throw Error('Clipboard unavailable');}}},structuredClone,Blob,URL,crypto,confirm:()=>true,setTimeout:(fn,ms)=>{const id=++nextTimer;timers.set(id,{fn,ms});return id;},clearTimeout:id=>timers.delete(id)});
   vm.runInContext(script,context,{filename:'app.js'});await window.__ready;
   return {elements,local,location,window,state:()=>window.NikkeRecruitLab.getState(),reloads:()=>reloads,editRank(id,rank){elements.characters.events.get('change')({target:{dataset:{rank:id},value:String(rank)}});},navigate(page){docEvents.get('click')({target:{closest:selector=>selector==='[data-page]'?{dataset:{page}}:null}});},filterGroup(group){docEvents.get('click')({target:{closest:selector=>selector==='[data-group]'?{dataset:{group}}:null}});}};
@@ -209,4 +210,55 @@ test('snapshot menu tracks each preset and switching to December migrates a manu
   snapshot.onchange({target:{value:'2026-12-31'}});
   assert.equal(app.state().followLatest,true);
   assert.ok(characters.innerHTML.includes('assets/characters/elysion-sky.jpg'));
+});
+
+test('BlaBlaLink consent is tied to one ID, server and attempt, including failed lookups',async t=>{
+  const requests=[];
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    requests.push({url:new URL(url),options});
+    return {ok:false,status:404};
+  });
+  const app=await boot(),e=app.elements,id='1234567890123456789';
+  const tick=box=>{box.checked=true;box.onchange();};
+  const approved=()=>{tick(e.blOwner);tick(e.blAgree);};
+  const disabled=()=>{assert.equal(e.blFetch.disabled,true);assert.equal(e.blOwner.checked,false);assert.equal(e.blAgree.checked,false);};
+  const original=app.state();
+  e.blOpen.onclick();disabled();
+  e.blID.value=id;e.blID.oninput();disabled();
+  tick(e.blOwner);assert.equal(e.blFetch.disabled,true);await e.blFetch.onclick();
+  tick(e.blAgree);assert.equal(e.blFetch.disabled,false);
+  e.blServer.value='81';e.blServer.onchange();disabled();
+  approved();e.blID.value='ID: '+id;e.blID.oninput();disabled();
+  tick(e.blAgree);await e.blFetch.onclick();assert.equal(requests.length,0);
+  tick(e.blOwner);assert.equal(requests.length,0);
+  await e.blFetch.onclick();disabled();
+  assert.match(e.blMessage.textContent,/非公開/);
+  await e.blFetch.onclick();assert.equal(requests.length,1);
+  const {url,options}=requests[0];
+  assert.equal(url.origin+url.pathname,'https://nikke-api.pages.dev/api/user/nikke');
+  assert.deepEqual([...url.searchParams.keys()],['blablaid','fields','area']);
+  assert.equal(url.searchParams.get('area'),'81');assert.equal(url.searchParams.get('blablaid'),id);
+  assert.equal(options.credentials,'omit');assert.equal(options.cache,'no-store');
+  assert.equal(options.referrerPolicy,'no-referrer');assert.equal(options.redirect,'error');
+  approved();e.blManual.onclick();assert.equal(e.blID.value,'');disabled();
+  assert.deepEqual(app.state(),original);
+  assert.ok(!JSON.stringify([...app.local.entries]).includes(id)&&!app.location.href.includes(id));
+});
+
+test('closing the dialog aborts a pending request and discards late responses',async t=>{
+  let finish,signal;
+  t.mock.method(globalThis,'fetch',(_url,options)=>{
+    signal=options.signal;return new Promise(resolve=>{finish=resolve;});
+  });
+  const app=await boot(),e=app.elements,before=app.state();
+  e.blSettings.onclick();e.blID.value='1234567890123456789';e.blID.oninput();
+  e.blOwner.checked=true;e.blAgree.checked=true;e.blAgree.onchange();
+  const pending=e.blFetch.onclick();
+  assert.equal(signal.aborted,false);assert.equal(e.blAgree.checked,false);
+  e.blClose.onclick();assert.equal(signal.aborted,true);
+  e.blOpen.onclick();
+  finish({ok:true,json:async()=>({count:0,nikkes:[]})});await pending;
+  assert.equal(e.blResult.hidden,true);assert.equal(e.blMessage.textContent,'');
+  assert.equal(e.blID.value,'');assert.equal(e.blApply.disabled,true);
+  assert.deepEqual(app.state(),before);
 });

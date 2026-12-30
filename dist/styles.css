@@ -13,3 +13,72 @@
 .face-icon.portrait-ready .portrait-placeholder{display:none}
 
 .backup-label{display:block;font-size:12px;color:var(--muted);margin:15px 0 7px}.backup-text{box-sizing:border-box;display:block;width:100%;min-height:180px;max-height:35vh;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:12px;background:#f8faf8;color:var(--text);font-family:ui-monospace,monospace;font-size:16px;line-height:1.5;overflow-wrap:anywhere}.backup-text:focus-visible{outline:3px solid #3e8255;outline-offset:3px}.import-text-error{font-size:12px;color:#a3372b;min-height:1em;margin:9px 0}dialog{max-height:calc(100dvh - 32px);overflow:auto}
+
+/* BlaBlaLink. The preview never includes account identifiers in a save. */
+.bl-tools,.bl-links,.bl-result-heading,#blDigits{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.bl-tools{justify-content:flex-end}
+#blDialog{max-width:610px;overscroll-behavior:contain;font-size:13px;line-height:1.7}
+#blDialog .dialog-head{margin-bottom:7px}
+#blDialog .dialog-head h2{margin-bottom:0}
+#blDialog .eyebrow{color:var(--mint)}
+.bl-fields{margin-top:13px;display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:10px}
+.bl-fields label{display:block;min-width:0;font-size:12px;font-weight:600}
+.bl-fields :is(input,select){display:block;width:100%;font-size:16px;font-weight:400;margin-top:5px;padding:8px 10px;min-height:45px}
+.bl-hint,#blHelp{font-size:12px;color:var(--muted);margin:7px 0}
+#blDialog .text-link{font-size:12px;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+#blDialog .bl-links{gap:5px 16px}
+#blClear{margin-left:auto}
+#blHelp:empty,#blMessage:empty{display:none}
+#blDigits{background:var(--panel-2);padding:5px 12px;justify-content:space-between;word-break:break-all}
+.bl-notice{border:1px solid var(--line);background:var(--panel-2);padding:12px 14px;font-size:12px;border-radius:10px;overflow-wrap:anywhere;margin-top:12px}
+.bl-notice strong{font-size:13px}
+.bl-notice p{color:var(--muted);margin:5px 0}
+.bl-notice a,#blDialog summary{color:var(--mint);text-decoration:underline;cursor:pointer;text-underline-offset:3px}
+.bl-consent{display:flex;align-items:flex-start;gap:10px;margin:14px 0;cursor:pointer}
+.bl-consent input,#blChanges input{flex:none;margin:3px 0 0}
+#blFetch{width:100%;font-size:14px}
+#blDialog .bl-error{color:#a43825}
+#blMessage{margin-bottom:0}
+#blResult{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.bl-result-heading{justify-content:space-between}
+.bl-result-heading h3{font-size:16px;margin:0}
+#blAccount{font-size:12px;color:var(--muted)}
+.bl-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0}
+.bl-counts div{border-radius:8px;padding:10px 13px;background:var(--mint-bg);font-size:12px;color:var(--mint)}
+.bl-counts div:last-child{background:var(--panel-2);color:var(--muted)}
+.bl-counts strong{display:block;font-size:22px;line-height:1.25;margin-top:3px}
+#blChanges{max-height:clamp(130px,28dvh,320px);overflow-y:auto;scrollbar-gutter:stable}
+#blChanges label{border-bottom:1px solid var(--line);display:flex;gap:9px;align-items:center;padding:10px 1px;cursor:pointer}
+#blChanges small{margin-left:auto;color:var(--mint);font-size:12px;font-weight:600;flex:none}
+#blDialog .dialog-footer{margin-top:12px;padding-top:13px}
+#blApply{flex:1.6}
+@media(max-width:680px){
+ .bl-tools{width:100%;flex-wrap:nowrap;gap:8px}
+ .bl-tools button{flex:1;gap:5px;padding:9px 6px}
+ .bl-fields{grid-template-columns:minmax(0,1fr)}
+ .bl-fields select{font-size:16px}
+ #blDialog{padding:15px;width:calc(100vw - 20px);max-height:calc(100dvh - 22px)}
+ #blDialog .dialog-head h2{font-size:17px}
+ #blDialog .bl-links{gap:2px 10px}
+ .bl-notice{padding:10px}
+ #blChanges label{font-size:12px}
+ #blChanges small{font-size:11px}
+}
+.bl-policy-link{color:var(--mint);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.bl-action{display:flex;gap:10px;flex-wrap:wrap}
+.bl-action #blFetch{width:auto;flex:1.5 1 150px}
+.bl-action #blManual{flex:1 1 110px}
+#blDialog .bl-checks{margin:10px 0 14px}
+#blDialog .bl-consent{padding:6px 1px;margin:0;font-size:13px;line-height:1.6}
+#blDialog .bl-consent:has(input:disabled){color:var(--muted)}
+#blDialog .bl-notice{line-height:1.6}
+#blDialog .bl-notice p{margin:6px 0}
+#blDialog .dialog-footer{margin-top:6px;padding-top:11px}
+#blResult{scroll-margin-top:14px}
+@media(max-width:680px){#blDialog .bl-checks{margin:6px 0 10px}#blDialog .bl-action button{font-size:12px;padding-inline:6px}#blDialog .bl-consent{font-size:12px}}
+
+.global-footer .bl-policy-link{font-size:12px;letter-spacing:0}
+#blDialog .bl-notice a{font-weight:600}
+#blDialog .bl-consent:has(input:checked){color:#1a6235}
+#blDialog #blReviewRow{margin-top:10px}
+@media (max-width:460px){.global-footer .bl-policy-link{order:3;width:100%}}

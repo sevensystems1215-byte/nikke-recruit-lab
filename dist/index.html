@@ -2,11 +2,13 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://nikke-api.pages.dev/api/user/nikke; img-src 'self' data:; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f0f4f1">
   <meta name="description" content="NIKKEの恒常SSR所持管理と一般募集・モールドの期待値計算。ブラウザに自動保存できる個人用ノート。">
   <title>NIKKE RECRUIT LAB｜恒常SSR管理・期待値計算</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23f0f4f1'/%3E%3Cpath d='M10 10h9v9h-9zm11 11h9v9h-9zm0-11h9v9h-9zM10 21h9v9h-9z' fill='%232e6e45'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=bl1">
 </head>
 <body>
   <aside class="sidebar">
@@ -25,7 +27,7 @@
     <div class="save-bar" id="saveBar"><span id="localSaveStatus">この端末に自動保存</span><strong id="urlSaveStatus" role="status" aria-live="polite">保存データを確認しています</strong><button class="text-link" id="copyUrl" disabled>URLをコピー</button></div>
     <main id="main">
       <section id="page-roster" class="page">
-        <div class="page-heading"><div><div class="eyebrow">YOUR COLLECTION, CLEARLY.</div><h1>次の一人を、見つけよう<span class="mint">.</span></h1><p>恒常SSRの所持状況を整理して、次の募集を計画。</p></div><button class="primary" id="goCalc">期待値を計算 <span data-icon="arrow"></span></button></div>
+        <div class="page-heading"><div><div class="eyebrow">YOUR COLLECTION, CLEARLY.</div><h1>次の一人を、見つけよう<span class="mint">.</span></h1><p>恒常SSRの所持状況を整理して、次の募集を計画。</p></div><div class="bl-tools"><button class="secondary" id="blOpen"><span data-icon="download"></span>IDで取り込む</button><button class="primary" id="goCalc">期待値を計算 <span data-icon="arrow"></span></button></div></div>
         <div class="stats-grid" id="rosterStats"></div>
         <div class="collection-top"><div class="section-title"><span class="mini-square"></span><h2>SSRコレクション</h2><span class="pill" id="catalogCount">130 NIKKES</span></div><span class="subtle">所持・凸状況を登録 · ☆でウィッシュ登録</span></div>
         <div class="collection-toolbar">
@@ -49,21 +51,57 @@
       </section>
       <section id="page-settings" class="page" hidden>
         <div class="page-heading"><div><div class="eyebrow">MAKE IT YOUR OWN.</div><h1>データ・設定<span class="mint">.</span></h1><p>バックアップ、募集対象、計算に使う確率を管理できます。</p></div></div>
-        <div class="settings-grid"><section class="panel"><div class="panel-head"><h2>保存・バックアップ</h2><span data-icon="save"></span></div><p>編集内容はこの端末に自動保存されます。「セーブ」で最新データ入りのURLを同じタブで開き直します。そのタブをブラウザの共有機能で別の端末へ送ってください。</p><div class="button-row"><button id="saveUrl" class="primary"><span data-icon="save"></span>セーブ</button><button id="exportData" class="secondary"><span data-icon="download"></span>JSONを書き出す</button><button id="importData" class="secondary"><span data-icon="upload"></span>読み込む</button><button id="importText" class="secondary">テキストを読み込む</button></div><input type="file" id="importFile" accept=".json,application/json" hidden><p class="fine-print">URLはセーブ時点の状態です。別の端末で編集した後も、セーブしてからタブを送り返してください。</p><div class="recovery-block"><button id="restoreBackup" class="secondary" disabled>取り込み前に戻す</button><p id="recoveryInfo" class="fine-print"></p></div><button class="text-link spaced" id="exportMissing">未所持一覧をCSVで保存 ↗</button><button class="text-link spaced" id="exportCollection">凸状況を含む所持一覧をCSVで保存 ↗</button><p class="fine-print">凸状況は無凸・1〜3凸・コア＋1〜＋7を登録できます。以前のデータや凸未入力の所持キャラは、無凸として表示します。</p><div id="storageMessage" class="fine-print">編集内容はこの端末に自動保存されます。</div></section>
+        <div class="settings-grid"><section class="panel"><div class="panel-head"><h2>保存・バックアップ</h2><span data-icon="save"></span></div><p>編集内容はこの端末に自動保存されます。「セーブ」で最新データ入りのURLを同じタブで開き直します。そのタブをブラウザの共有機能で別の端末へ送ってください。</p><div class="button-row"><button id="saveUrl" class="primary"><span data-icon="save"></span>セーブ</button><button id="exportData" class="secondary"><span data-icon="download"></span>JSONを書き出す</button><button id="importData" class="secondary"><span data-icon="upload"></span>読み込む</button><button id="importText" class="secondary">テキストを読み込む</button><button id="blSettings" class="secondary">BlaBlaLink IDで取り込む</button></div><input type="file" id="importFile" accept=".json,application/json" hidden><p class="fine-print">URLはセーブ時点の状態です。別の端末で編集した後も、セーブしてからタブを送り返してください。</p><div class="recovery-block"><button id="restoreBackup" class="secondary" disabled>取り込み前に戻す</button><p id="recoveryInfo" class="fine-print"></p></div><button class="text-link spaced" id="exportMissing">未所持一覧をCSVで保存 ↗</button><button class="text-link spaced" id="exportCollection">凸状況を含む所持一覧をCSVで保存 ↗</button><p class="fine-print">凸状況は無凸・1〜3凸・コア＋1〜＋7を登録できます。以前のデータや凸未入力の所持キャラは、無凸として表示します。</p><div id="storageMessage" class="fine-print">編集内容はこの端末に自動保存されます。</div></section>
         <section class="panel"><div class="panel-head"><h2>募集対象のスナップショット</h2><span class="pill">SSR ONLY</span></div><label class="settings-field"><span>一般募集の対象日</span><select id="snapshot"></select></label><p class="fine-print">12月31日の更新予告をもとに、一般募集のSSRを130体としています。12月3日に追加されたマリアン：クイーン、紅蓮：神殺、スカイを含みます。</p><p class="fine-print">ドロシー：ゴッデスは特殊募集終了後のアップデートで一般募集に加わる予定です。今回の計算には含めていません。</p><p class="fine-print">以前の保存データも所持・凸状況や資源を引き継いで最新の募集対象で開きます。過去の日付を選ぶと、その対象で固定できます。ゲームからの自動取得は行いません。</p></section>
         <section class="panel"><div class="panel-head"><h2>排出率・還元の設定</h2><button class="text-link" id="defaultRates">標準値に戻す</button></div><div class="rates-grid" id="ratesInputs"></div><p class="fine-print">ゲーム内の確率情報を優先してください。変更内容はすぐに計算に反映されます。パーフェクト系はSSR100%で固定です。</p></section>
         <section class="panel"><div class="panel-head"><h2>キャラを追加</h2><span data-icon="plus"></span></div><form id="addCharacter"><label class="settings-field"><span>キャラクター名</span><input id="customName" maxlength="80" placeholder="例：新しく恒常入りしたニケ" required></label><label class="settings-field"><span>募集グループ</span><select id="customGroup"><option value="elysion">エリシオン</option><option value="missilis">ミシリス</option><option value="tetra">テトラ</option><option value="pilgrim">ピルグリム・オーバースペック</option></select></label><button type="submit" class="secondary full">追加する <span data-icon="plus"></span></button></form><p class="fine-print">衣装だけの変更・限定・配布専用・解放専用は追加対象に含めません。</p></section>
         <section class="panel catalog-panel"><div class="panel-head"><h2>キャラごとの計算対象</h2><span class="subtle">所持状態とは別の設定です</span></div><div class="search-wrap"><span data-icon="search"></span><input id="catalogSearch" type="search" placeholder="キャラを検索して対象を変更" aria-label="計算対象のキャラ検索"></div><div id="catalogEditor"></div></section>
-        <section class="panel sources-panel"><div class="panel-head"><h2>参照データ</h2><span class="pill">CHECKED 2026.12.30</span></div><p class="fine-print">公開情報を照合した初期データです。ゲーム内の最新の排出対象・確率と異なる場合は、対象キャラと確率を変更してください。外部サイトからの自動更新は行いません。</p><div id="references"></div><p class="fine-print"><a href="assets/IMAGE-SOURCES.md" target="_blank" rel="noopener">顔アイコンの画像出典一覧 ↗</a></p><p class="fine-print">『勝利の女神：NIKKE』の非公式個人用ツールです。キャラクター画像：© SHIFT UP / Proxima Beta。</p></section></div>
+        <section class="panel sources-panel"><div class="panel-head"><h2>参照データ</h2><span class="pill">CHECKED 2026.12.30</span></div><p class="fine-print">公開情報を照合した初期データです。ゲーム内の最新の排出対象・確率と異なる場合は、対象キャラと確率を変更してください。外部サイトからの自動更新は行いません。</p><p class="fine-print"><a class="bl-policy-link" href="privacy.html" target="_blank" rel="noopener noreferrer">利用条件・プライバシー・免責事項 ↗</a></p><div id="references"></div><p class="fine-print"><a href="assets/IMAGE-SOURCES.md" target="_blank" rel="noopener">顔アイコンの画像出典一覧 ↗</a></p><p class="fine-print">『勝利の女神：NIKKE』の非公式個人用ツールです。キャラクター画像：© SHIFT UP / Proxima Beta。</p></section></div>
       </section>
     </main>
-    <footer class="global-footer"><span>NIKKE / RECRUIT LAB</span><span>少しずつ埋まる、あなたのコレクション。</span><span id="footerDate">DATA · 2026.12.31</span></footer>
+    <footer class="global-footer"><span>NIKKE / RECRUIT LAB</span><a class="bl-policy-link" href="privacy.html" target="_blank" rel="noopener noreferrer">利用条件・プライバシー・免責事項 ↗</a><span id="footerDate">DATA · 2026.12.31</span></footer>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="blDialog" aria-labelledby="blHeading">
+    <div class="dialog-head"><div><span class="eyebrow">BLABLALINK　/　非公式連携</span><h2 id="blHeading">IDから所持ニケを取り込む</h2></div><button class="icon-btn" id="blClose" aria-label="取り込みを閉じる"><span data-icon="close"></span></button></div>
+    <p class="bl-hint">BlaBlaLinkの長い数字IDか、プロフィールの共有URLを貼り付けてください。ゲーム内のフレンド検索用IDは使えません。認証情報は入力しないでください。</p>
+    <div class="bl-fields">
+      <label>BlaBlaLink ID または共有URL<input id="blID" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="長い数字ID または https://…" maxlength="2048" aria-describedby="blHelp"></label>
+      <label>サーバー<select id="blServer"><option value="">自動判定</option><option value="81">日本</option><option value="83">韓国</option><option value="84">グローバル</option><option value="82">北米</option><option value="85">東南アジア</option></select></label>
+    </div>
+    <div id="blHelp" aria-live="polite"></div>
+    <div class="bl-links"><button type="button" id="blProfile" class="text-link" hidden>公式プロフィールを開く ↗</button><button class="text-link" id="blReveal" hidden>数字IDを確認</button><button class="text-link" id="blClear" hidden>入力を消す</button></div>
+    <div id="blDigits" hidden><code id="blValue"></code><button class="text-link" id="blCopy">IDをコピー</button></div>
+    <div class="bl-notice" id="blNotice">
+      <strong>照会は任意です。手入力でも利用できます。</strong>
+      <p>所持・凸の確認のため、ブラウザから非公式の <b>nikke-api.pages.dev</b> に数字IDと選択したサーバーを送ります。IDはリクエストのURLに含まれ、照会先にはIPアドレスも伝わります。ログの保存期間や保管先は未確認です。</p>
+      <p>計算機の運営者へID・所持一覧は送信しません。反映した所持・凸はこのブラウザとセーブデータに残ります。IDはセーブに含めません。</p>
+      <p><b>公式の連携許諾は未確認です。</b> <a target="_blank" rel="noopener noreferrer" href="https://www.blablalink.com/compliance/termsofservice/ja.html?lang=ja">BlaBlaLink利用規約 第6条 ↗</a>には不正な第三者プログラムの利用・提供に関する制限があります。外部サービスの誤取得や停止もあり得ます。</p>
+      <a class="bl-policy-link" target="_blank" rel="noopener noreferrer" href="privacy.html">利用条件・プライバシー・免責事項を読む ↗</a>
+    </div>
+    <div class="bl-checks">
+      <label class="bl-consent"><input type="checkbox" id="blOwner" autocomplete="off"><span>自分の公開アカウントです。注意点を確認し、利用条件・免責事項に同意します。</span></label>
+      <label class="bl-consent"><input type="checkbox" id="blAgree" autocomplete="off" aria-describedby="blNotice"><span>今回の照会に限り、上記の非公式サービスにID等を送ることに同意します。</span></label>
+    </div>
+    <div class="bl-action"><button class="secondary" id="blManual">手入力に戻る</button><button id="blFetch" class="primary" disabled>所持ニケを照会</button></div>
+    <p id="blMessage" role="status"></p>
+    <section id="blResult" hidden>
+      <div class="bl-result-heading"><h3>所持一覧の変更点</h3><span id="blAccount"></span></div>
+      <p class="bl-hint" id="blInfo"></p>
+      <div class="bl-counts"><div>新規所持<strong id="blAdd"></strong></div><div>凸が上昇<strong id="blUp"></strong></div><div>変更なし<strong id="blKeep"></strong></div></div>
+      <details id="blHeld" hidden><summary>判定できなかったニケ</summary><p id="blNames"></p></details>
+      <p class="bl-hint">未取得のニケ、登録済みの高い凸、チケット、モールド、ウィッシュリストは維持します。手元の記録と照らし合わせてください。</p>
+      <div class="bl-links" id="blSelection"><button class="text-link" id="blAll">すべて選択</button><button class="text-link" id="blNone">選択を解除</button></div>
+      <div id="blChanges" tabindex="0" aria-label="変更するニケ"></div>
+      <p class="bl-hint" id="blAfter">反映前の状態は1世代だけ残ります。「データ・設定」から戻せます。</p>
+      <label class="bl-consent" id="blReviewRow"><input id="blReview" type="checkbox" autocomplete="off"><span>アカウントと変更内容を確認しました。</span></label>
+      <div class="dialog-footer"><button class="secondary" id="blCancel">閉じる</button><button id="blApply" class="primary" disabled>選択したニケを反映</button></div>
+    </section>
+  </dialog>
   <dialog id="wishDialog"><div class="dialog-head"><div><span class="eyebrow">YOUR WISHLIST</span><h2>20体のウィッシュリスト</h2></div><button class="icon-btn" id="closeWish" aria-label="閉じる"><span data-icon="close"></span></button></div><div id="wishDialogBody"></div><div class="dialog-footer"><span class="fine-print">☆を押すと登録を解除できます。</span><button class="primary" id="editWish">一覧で編集</button></div></dialog>
   <dialog id="importDialog" aria-labelledby="importHeading"><div class="dialog-head"><div><span class="eyebrow">SAVE DATA</span><h2 id="importHeading">引き継ぎデータを確認</h2></div></div><p class="fine-print">端末内のデータと、取り込むデータを確認してください。取り込み前の状態は1世代残せます。</p><div class="import-comparison"><section><h3>この端末のデータ</h3><div id="localSummary" class="import-summary"></div></section><section><h3>取り込むデータ</h3><div id="incomingSummary" class="import-summary"></div></section></div><div class="dialog-footer"><button class="secondary" id="keepLocal">この端末のデータを使う</button><button class="primary" id="applyIncoming">URLのデータを取り込む</button></div></dialog>
   <dialog id="exportDialog" aria-labelledby="exportHeading"><div class="dialog-head"><div><span class="eyebrow">BACKUP</span><h2 id="exportHeading">データを書き出す</h2></div><button class="icon-btn" id="closeExport" aria-label="書き出しを閉じる"><span data-icon="close"></span></button></div><p id="exportHelp" class="fine-print"></p><label class="backup-label" for="exportText">引き継ぎ用テキスト（全文）</label><textarea id="exportText" class="backup-text" readonly rows="9" spellcheck="false"></textarea><div class="dialog-footer"><span class="fine-print">メモ帳などに貼り付けて保管することもできます。</span><button class="primary" id="copyExport">テキストをコピー</button></div></dialog>
   <dialog id="textImportDialog" aria-labelledby="textImportHeading"><div class="dialog-head"><div><span class="eyebrow">IMPORT</span><h2 id="textImportHeading">テキストを読み込む</h2></div><button class="icon-btn" id="closeTextImport" aria-label="テキストの読み込みを閉じる"><span data-icon="close"></span></button></div><p class="fine-print">移行元の「JSONを書き出す」で表示されたテキストを、全文貼り付けてください。</p><label class="backup-label" for="importTextValue">引き継ぎ用テキスト</label><textarea id="importTextValue" class="backup-text" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="2000000" placeholder="ここに貼り付けてください"></textarea><p id="importTextError" class="import-text-error" role="alert"></p><div class="dialog-footer"><span class="fine-print">次の画面で内容を確認してから取り込みます。</span><button class="primary" id="reviewTextImport">内容を確認する</button></div></dialog>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=bl1"></script>
 </body>
 </html>
